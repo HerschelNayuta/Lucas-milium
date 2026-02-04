@@ -1,0 +1,54 @@
+{
+  "lucas": {
+    "description": "Protagonista - cabelo cacheado castanho, uniforme azul Milium",
+    "frames": {
+      "idle_down": "sprite_lucas_idle_down.png",
+      "idle_up": "sprite_lucas_idle_up.png",
+      "idle_left": "sprite_lucas_idle_left.png",
+      "idle_right": "sprite_lucas_idle_right.png",
+      "walk_down": [
+        "sprite_lucas_walk_down_1.png",
+        "sprite_lucas_walk_down_2.png",
+        "sprite_lucas_walk_down_3.png",
+        "sprite_lucas_walk_down_4.png"
+      ],
+      "walk_up": [
+        "sprite_lucas_walk_up_1.png",
+        "sprite_lucas_walk_up_2.png",
+        "sprite_lucas_walk_up_3.png",
+        "sprite_lucas_walk_up_4.png"
+      ],
+      "walk_left": [
+        "sprite_lucas_walk_left_1.png",
+        "sprite_lucas_walk_left_2.png",
+        "sprite_lucas_walk_left_3.png",
+        "sprite_lucas_walk_left_4.png"
+      ],
+      "walk_right": [
+        "sprite_lucas_walk_right_1.png",
+        "sprite_lucas_walk_right_2.png",
+        "sprite_lucas_walk_right_3.png",
+        "sprite_lucas_walk_right_4.png"
+      ]
+    },
+    "size": "32x48px"
+  },
+  "marina": {
+    "description": "Gerente - cabelo preto em coque, terno profissional",
+    "frames": {
+      "idle": "sprite_marina_idle.png",
+      "talk": [
+        "sprite_marina_talk_1.png",
+        "sprite_marina_talk_2.png"
+      ]
+    },
+    "size": "32x48px"
+  },
+  "npcs": {
+    "pedro": "sprite_pedro.png",
+    "customer_elderly": "sprite_customer_elderly.png",
+    "customer_business": "sprite_customer_business.png",
+    "customer_young": "sprite_customer_young.png",
+    "customer_executive": "sprite_customer_executive.png"
+  }
+}

@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucas na Milium - Ys Chronicles Style</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #001a33 0%, #003366 50%, #001a33 100%);
+            font-family: 'Press Start 2P', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            background: linear-gradient(180deg, #000814 0%, #001d3d 100%);
+            border: 8px solid #0066CC;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 960px;
+            box-shadow: 
+                0 0 60px rgba(0, 102, 204, 0.6),
+                inset 0 0 40px rgba(0, 0, 0, 0.8),
+                0 0 100px rgba(0, 153, 255, 0.4);
+            position: relative;
+        }
+
+        #gameContainer::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            background: linear-gradient(45deg, #0066CC, #3399FF, #0066CC);
+            border-radius: 22px;
+            z-index: -1;
+            animation: borderGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        #titleBar {
+            background: linear-gradient(90deg, #0066CC 0%, #004B99 50%, #0066CC 100%);
+            padding: 15px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            border-bottom: 4px solid #FFD700;
+            box-shadow: 0 4px 20px rgba(0, 102, 204, 0.8);
+        }
+
+        #miliumLogo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #0066CC;
+            border: 3px solid #FFD700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+
+        #gameTitle {
+            text-align: center;
+            color: #FFFFFF;
+            font-size: 18px;
+            text-shadow: 
+                2px 2px 0px #004B99,
+                4px 4px 10px rgba(255, 215, 0, 0.6);
+            letter-spacing: 2px;
+            line-height: 1.6;
+        }
+
+        .subtitle {
+            font-size: 10px;
+            color: #FFD700;
+            margin-top: 5px;
+        }
+
+        #gameCanvas {
+            border: 6px solid #0066CC;
+            display: block;
+            margin: 0 auto 20px;
+            background: #001a33;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            box-shadow: 
+                0 0 30px rgba(0, 102, 204, 0.6),
+                inset 0 0 20px rgba(0, 0, 0, 0.9);
+            border-radius: 8px;
+        }
+
+        #uiContainer {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        #statsPanel {
+            background: linear-gradient(135deg, #001d3d 0%, #000814 100%);
+            border: 4px solid #0066CC;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 0 20px rgba(0, 102, 204, 0.4);
+        }
+
+        .stat-row {
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #004B99;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .stat-label {
+            color: #FFD700;
+            font-size: 8px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-value {
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 2px 2px 0px #004B99;
+            margin-bottom: 6px;
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 16px;
+            background: #000814;
+            border: 2px solid #0066CC;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0066CC 0%, #3399FF 50%, #0066CC 100%);
+            transition: width 0.6s ease;
+            box-shadow: 0 0 10px rgba(51, 153, 255, 0.8);
+            position: relative;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -100px; }
+            100% { background-position: 200px; }
+        }
+
+        .confidence-fill {
+            background: linear-gradient(90deg, 
+                #e74c3c 0%, 
+                #e67e22 20%, 
+                #f39c12 40%, 
+                #2ecc71 60%, 
+                #27ae60 100%);
+        }
+
+        #questPanel {
+            background: linear-gradient(135deg, #001d3d 0%, #000814 100%);
+            border: 4px solid #FFD700;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .quest-header {
+            color: #FFD700;
+            font-size: 10px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #FFD700;
+            padding-bottom: 8px;
+        }
+
+        .quest-content {
+            color: #FFFFFF;
+            font-size: 9px;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .quest-objective {
+            color: #3399FF;
+            font-size: 8px;
+            padding: 8px;
+            background: rgba(0, 102, 204, 0.2);
+            border-left: 3px solid #0066CC;
+            margin-top: 8px;
+            border-radius: 4px;
+        }
+
+        #messageBox {
+            background: linear-gradient(135deg, #001d3d 0%, #000814 100%);
+            border: 4px solid #0066CC;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 140px;
+            color: #FFFFFF;
+            font-size: 9px;
+            line-height: 2;
+            box-shadow: 0 0 20px rgba(0, 102, 204, 0.4);
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .message-portrait {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            width: 80px;
+            height: 80px;
+            border: 3px solid #FFD700;
+            border-radius: 8px;
+            background: #001a33;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+        }
+
+        .message-content {
+            margin-left: 100px;
+        }
+
+        .speaker-name {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 11px;
+            margin-bottom: 10px;
+            display: block;
+            text-shadow: 2px 2px 0px #004B99;
+        }
+
+        .message-text {
+            color: #FFFFFF;
+            line-height: 2;
+        }
+
+        #choiceContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .choice-button {
+            background: linear-gradient(135deg, #0066CC 0%, #004B99 100%);
+            border: 3px solid #3399FF;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: #FFFFFF;
+            transition: all 0.3s;
+            text-align: left;
+            box-shadow: 0 4px 0 #001a33;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-button::before {
+            content: '▶';
+            position: absolute;
+            left: -20px;
+            transition: left 0.3s;
+            color: #FFD700;
+        }
+
+        .choice-button:hover {
+            background: linear-gradient(135deg, #3399FF 0%, #0066CC 100%);
+            border-color: #FFD700;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #001a33, 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .choice-button:hover::before {
+            left: 10px;
+        }
+
+        .choice-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #001a33;
+        }
+
+        .choice-stats {
+            display: inline-block;
+            background: rgba(255, 215, 0, 0.2);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 7px;
+            margin-left: 10px;
+            color: #FFD700;
+            border: 1px solid #FFD700;
+        }
+
+        #controlsBar {
+            background: linear-gradient(135deg, #001d3d 0%, #000814 100%);
+            border: 3px solid #0066CC;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            font-size: 7px;
+            color: #3399FF;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .control-key {
+            background: #0066CC;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: white;
+            border: 2px solid #3399FF;
+            box-shadow: 0 2px 0 #004B99;
+        }
+
+        .achievement-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+            padding: 20px 25px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 10px;
+            animation: achievementSlide 0.5s, achievementOut 0.5s 3s;
+            box-shadow: 
+                0 0 30px rgba(255, 215, 0, 0.8),
+                0 4px 0 #CC8800;
+            border: 3px solid #FFF;
+            z-index: 1000;
+            text-align: center;
+        }
+
+        @keyframes achievementSlide {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes achievementOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(400px); opacity: 0; }
+        }
+
+        .cutscene-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            animation: fadeIn 1s;
+            z-index: 2000;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .cutscene-text {
+            font-size: 12px;
+            line-height: 2.5;
+            text-align: center;
+            color: #3399FF;
+            max-width: 700px;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px #000;
+        }
+
+        .cutscene-button {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border: 4px solid #FFF;
+            padding: 15px 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #000;
+            box-shadow: 0 4px 0 #CC8800;
+            transition: all 0.2s;
+        }
+
+        .cutscene-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #CC8800, 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+
+        .cutscene-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #CC8800;
+        }
+
+        .chapter-title {
+            font-size: 14px;
+            color: #FFD700;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 0px #004B99;
+            letter-spacing: 2px;
+        }
+
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .loading-logo {
+            font-size: 60px;
+            color: #0066CC;
+            margin-bottom: 30px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .loading-text {
+            color: #3399FF;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 20px;
+            background: #001a33;
+            border: 3px solid #0066CC;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loading-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0066CC, #3399FF);
+            animation: loading 2s ease-in-out;
+            box-shadow: 0 0 20px rgba(51, 153, 255, 0.8);
+        }
+
+        @keyframes loading {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        /* Sprite placeholders para quando você hospedar no GitHub */
+        .sprite {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-logo">🏢</div>
+        <div class="loading-text">CARREGANDO LUCAS NA MILIUM</div>
+        <div class="loading-bar">
+            <div class="loading-bar-fill"></div>
+        </div>
+    </div>
+
+    <div id="gameContainer" style="display: none;">
+        <!-- Title Bar com Logo Milium -->
+        <div id="titleBar">
+            <div id="miliumLogo">M</div>
+            <div id="gameTitle">
+                LUCAS NA MILIUM
+                <div class="subtitle">A JORNADA DO APRENDIZ</div>
+            </div>
+            <div id="miliumLogo">M</div>
+        </div>
+
+        <div class="chapter-title" id="chapterTitle">CAPÍTULO I: O PRIMEIRO DIA</div>
+
+        <!-- Game Canvas -->
+        <canvas id="gameCanvas" width="896" height="672"></canvas>
+
+        <!-- UI Container -->
+        <div id="uiContainer">
+            <!-- Stats Panel -->
+            <div id="statsPanel">
+                <div class="stat-row">
+                    <div class="stat-label">⭐ CONFIANÇA</div>
+                    <div class="stat-value" id="confidenceValue">15/100</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill confidence-fill" id="confidenceBar" style="width: 15%"></div>
+                    </div>
+                </div>
+
+                <div class="stat-row">
+                    <div class="stat-label">👥 ATENDIMENTOS</div>
+                    <div class="stat-value" id="customersValue">0/15</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill" id="customersBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="stat-row">
+                    <div class="stat-label">📊 NÍVEL</div>
+                    <div class="stat-value" id="levelValue">1</div>
+                </div>
+
+                <div class="stat-row">
+                    <div class="stat-label">🏆 CONQUISTAS</div>
+                    <div class="stat-value" id="achievValue">0/12</div>
+                </div>
+            </div>
+
+            <!-- Quest Panel -->
+            <div id="questPanel">
+                <div class="quest-header">📜 MISSÃO ATUAL</div>
+                <div class="quest-content" id="questTitle">Conhecendo a Milium</div>
+                <div class="quest-objective" id="questDesc">
+                    ▶ Encontre a gerente Marina perto do balcão principal
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Box -->
+        <div id="messageBox">
+            <div class="message-content">
+                <span class="speaker-name">💭 LUCAS</span>
+                <div class="message-text" id="messageText">
+                    Meu primeiro dia na Milium... Estou nervoso, mas preciso fazer dar certo!
+                    Vou procurar a gerente Marina primeiro.
+                </div>
+            </div>
+        </div>
+
+        <!-- Choice Container -->
+        <div id="choiceContainer"></div>
+
+        <!-- Controls Bar -->
+        <div id="controlsBar">
+            <span><span class="control-key">↑↓←→</span> MOVER</span>
+            <span><span class="control-key">ESPAÇO</span> INTERAGIR</span>
+            <span><span class="control-key">R</span> REINICIAR</span>
+            <span><span class="control-key">M</span> MAPA</span>
+            <span><span class="control-key">ESC</span> MENU</span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURAÇÃO ====================
+        const CONFIG = {
+            tileSize: 32,
+            spriteSize: 32,
+            canvasWidth: 896,
+            canvasHeight: 672,
+            playerSpeed: 2,
+            animSpeed: 6,
+            // URLs dos sprites que você hospedará no GitHub
+            spriteBaseURL: 'https://raw.githubusercontent.com/SEU_USUARIO/milium-game/main/sprites/',
+            usePlaceholderSprites: true // Muda para false quando hospedar os sprites
+        };
+
+        // Paleta de cores Milium oficial
+        const COLORS = {
+            primary: '#0066CC',
+            primaryDark: '#004B99',
+            primaryLight: '#3399FF',
+            accent: '#FFD700',
+            white: '#FFFFFF',
+            gray: '#666666',
+            background: '#001a33',
+            backgroundDark: '#000814'
+        };
+
+        // ==================== GAME STATE ====================
+        const game = {
+            confidence: 15,
+            customersServed: 0,
+            totalCustomers: 15,
+            level: 1,
+            chapter: 1,
+            achievements: [],
+            inDialogue: false,
+            inCutscene: false,
+            currentNPC: null,
+            currentQuest: 'meet_marina',
+            time: 0,
+            loaded: false
+        };
+
+        // ==================== PLAYER ====================
+        const player = {
+            x: 128,
+            y: 580,
+            width: 32,
+            height: 48,
+            speed: CONFIG.playerSpeed,
+            direction: 'down',
+            animFrame: 0,
+            animCounter: 0,
+            moving: false,
+            sprite: null
+        };
+
+        // ==================== NPCs ====================
+        const npcs = {
+            marina: {
+                x: 448, y: 250, 
+                name: 'MARINA', 
+                title: 'Gerente da Loja',
+                color: '#662d91', 
+                talked: false,
+                dialogue: 'marina_intro',
+                sprite: null,
+                portrait: '👩‍💼'
+            },
+            pedro: {
+                x: 280, y: 380,
+                name: 'PEDRO',
+                title: 'Vendedor Sênior',
+                color: '#2980b9',
+                talked: false,
+                dialogue: 'pedro_intro',
+                sprite: null,
+                portrait: '👨‍💼'
+            },
+            customer1: {
+                x: 650, y: 300,
+                name: 'DONA MARIA',
+                title: 'Cliente',
+                difficulty: 'easy',
+                color: '#27ae60',
+                served: false,
+                sprite: null,
+                portrait: '👵'
+            },
+            customer2: {
+                x: 200, y: 450,
+                name: 'SR. CARLOS',
+                title: 'Cliente',
+                difficulty: 'medium',
+                color: '#e67e22',
+                served: false,
+                sprite: null,
+                portrait: '👨‍💼'
+            },
+            customer3: {
+                x: 750, y: 480,
+                name: 'ANA PAULA',
+                title: 'Cliente',
+                difficulty: 'medium',
+                color: '#e74c3c',
+                served: false,
+                sprite: null,
+                portrait: '👩'
+            },
+            customer4: {
+                x: 380, y: 520,
+                name: 'DR. ROBERTO',
+                title: 'Cliente VIP',
+                difficulty: 'hard',
+                color: '#8e44ad',
+                served: false,
+                sprite: null,
+                portrait: '🧑‍⚕️'
+            },
+            customer5: {
+                x: 580, y: 520,
+                name: 'JULIANA',
+                title: 'Cliente',
+                difficulty: 'easy',
+                color: '#16a085',
+                served: false,
+                sprite: null,
+                portrait: '👩‍🎓'
+            }
+        };
+
+        // ==================== ENVIRONMENT ====================
+        const environment = {
+            tiles: [],
+            walls: [
+                // Borders
+                {x: 0, y: 0, w: 896, h: 64}, // Top
+                {x: 0, y: 0, w: 64, h: 672}, // Left
+                {x: 832, y: 0, w: 64, h: 672}, // Right
+                {x: 0, y: 608, w: 896, h: 64} // Bottom
+            ],
+            furniture: [
+                // Main counter
+                {type: 'counter', x: 400, y: 200, w: 128, h: 64},
+                // Shelves
+                {type: 'shelf_v', x: 96, y: 96, w: 96, h: 128},
+                {type: 'shelf_v', x: 704, y: 96, w: 96, h: 128},
+                // Product displays
+                {type: 'display', x: 224, y: 320, w: 64, h: 64},
+                {type: 'display', x: 608, y: 320, w: 64, h: 64},
+                // Tables
+                {type: 'table', x: 320, y: 450, w: 48, h: 48},
+                {type: 'table', x: 528, y: 450, w: 48, h: 48},
+                // Plants
+                {type: 'plant', x: 160, y: 150},
+                {type: 'plant', x: 700, y: 150},
+                {type: 'plant', x: 128, y: 480},
+                {type: 'plant', x: 750, y: 480},
+                // Entrance
+                {type: 'door', x: 416, y: 32, w: 64, h: 32}
+            ]
+        };
+
+        // ==================== DIALOGUES ====================
+        const dialogues = {
+            marina_intro: {
+                speaker: 'marina',
+                text: `Ah, você deve ser o Lucas! Bem-vindo à Milium! 
+                       Eu sou a Marina, gerente desta loja. Vi no seu currículo 
+                       que é sua primeira experiência no varejo. Fique tranquilo, 
+                       vou te ensinar tudo! Como você está se sentindo?`,
+                choices: [
+                    {
+                        text: 'Animado para aprender e dar o meu melhor!',
+                        confidence: 12,
+                        success: 100,
+                        next: 'marina_response_confident'
+                    },
+                    {
+                        text: 'Um pouco nervoso... mas vou tentar!',
+                        confidence: 6,
+                        success: 100,
+                        next: 'marina_response_nervous'
+                    },
+                    {
+                        text: 'Com muito medo... e se eu errar?',
+                        confidence: 2,
+                        success: 100,
+                        next: 'marina_response_scared'
+                    }
+                ]
+            },
+            marina_response_confident: {
+                speaker: 'marina',
+                text: `Essa é a atitude que eu queria ver! Com essa energia 
+                       você vai longe aqui. Primeiro, quero que você conheça 
+                       o Pedro. Ele é vendedor sênior e vai te dar umas dicas 
+                       valiosas. Depois, pratique com alguns clientes.`,
+                onComplete: () => {
+                    updateQuest('Conversar com Pedro', 'Encontre Pedro, o vendedor sênior, e aprenda com ele');
+                    npcs.marina.talked = true;
+                    addAchievement('first_talk', '💬 PRIMEIRA CONVERSA', 'Conversou com a gerente Marina');
+                }
+            },
+            marina_response_nervous: {
+                speaker: 'marina',
+                text: `É normal ficar nervoso no primeiro dia. Todos nós 
+                       passamos por isso. O segredo é ir com calma e não 
+                       ter medo de pedir ajuda. Fale com o Pedro, ele vai 
+                       te mostrar o caminho.`,
+                onComplete: () => {
+                    updateQuest('Conversar com Pedro', 'Encontre Pedro para receber orientações');
+                    npcs.marina.talked = true;
+                    addAchievement('first_talk', '💬 PRIMEIRA CONVERSA', 'Conversou com a gerente Marina');
+                }
+            },
+            marina_response_scared: {
+                speaker: 'marina',
+                text: `Hey, respira fundo! Errar faz parte do aprendizado. 
+                       Ninguém aqui vai te julgar. Vou pedir pro Pedro te 
+                       acompanhar nos primeiros atendimentos. Ele é super 
+                       paciente e vai te ajudar muito!`,
+                onComplete: () => {
+                    updateQuest('Conversar com Pedro', 'Pedro vai te ajudar a ganhar confiança');
+                    npcs.marina.talked = true;
+                    addAchievement('first_talk', '💬 PRIMEIRA CONVERSA', 'Conversou com a gerente Marina');
+                }
+            },
+            pedro_intro: {
+                speaker: 'pedro',
+                text: `E aí, Lucas! A Marina me falou de você. Seja bem-vindo 
+                       ao time! Olha, vou te dar a dica de ouro: os clientes 
+                       percebem quando você está confiante. Então, mesmo que 
+                       esteja nervoso por dentro, respire fundo e mostre 
+                       segurança. Funciona sempre!`,
+                choices: [
+                    {
+                        text: 'Obrigado! Pode me dar mais dicas?',
+                        confidence: 10,
+                        success: 100,
+                        next: 'pedro_tips'
+                    },
+                    {
+                        text: 'Vou tentar... mas é difícil...',
+                        confidence: 5,
+                        success: 100,
+                        next: 'pedro_encouragement'
+                    }
+                ]
+            },
+            pedro_tips: {
+                speaker: 'pedro',
+                text: `Claro! Vê aqueles clientes ali? Cada um tem um 
+                       perfil diferente. A Dona Maria é tranquila, ótima 
+                       pra começar. O Dr. Roberto é exigente, deixa ele 
+                       pra quando você estiver mais confiante. Ah, e sempre 
+                       sorria! Vai com tudo!`,
+                onComplete: () => {
+                    updateQuest('Atender Clientes', 'Atenda 5 clientes. Comece pelos mais tranquilos!');
+                    npcs.pedro.talked = true;
+                }
+            },
+            pedro_encouragement: {
+                speaker: 'pedro',
+                text: `Eu sei que é, cara. No meu primeiro dia eu tremia tanto 
+                       que derrubei um display inteiro! Mas olha onde eu tô 
+                       agora. Você consegue, só precisa tentar. Vai lá!`,
+                onComplete: () => {
+                    updateQuest('Atender Clientes', 'Comece atendendo clientes mais fáceis');
+                    npcs.pedro.talked = true;
+                }
+            },
+            customer_easy: {
+                speaker: 'customer',
+                text: `Oi querido! Você é novo aqui, né? Que fofo! 
+                       Preciso de ajuda pra encontrar uns produtos. 
+                       Você pode me ajudar?`,
+                choices: [
+                    {
+                        text: 'Claro! Seria um prazer ajudá-la!',
+                        confidence: 15,
+                        success: 95,
+                        response: 'Ah, que menino educado! Muito obrigada!'
+                    },
+                    {
+                        text: 'S-sim... vou tentar ajudar...',
+                        confidence: 7,
+                        success: 70,
+                        response: 'Fica calmo, filho. Você está indo bem!'
+                    },
+                    {
+                        text: 'Eu... não sei se consigo...',
+                        confidence: -5,
+                        success: 30,
+                        response: 'Oh... tudo bem, querido...'
+                    }
+                ]
+            },
+            customer_medium: {
+                speaker: 'customer',
+                text: `Olha, estou com pressa. Tenho uma reunião importante 
+                       e preciso resolver isso rápido. Você consegue me 
+                       atender com agilidade?`,
+                choices: [
+                    {
+                        text: 'Sim! Vou ser rápido e eficiente!',
+                        confidence: 18,
+                        success: 85,
+                        response: 'Ótimo! Gosto dessa energia!'
+                    },
+                    {
+                        text: 'Vou... tentar ser rápido...',
+                        confidence: 8,
+                        success: 55,
+                        response: 'Hmm, ok. Vamos lá então.'
+                    },
+                    {
+                        text: '*nervoso* Eu sou novo aqui...',
+                        confidence: -8,
+                        success: 25,
+                        response: 'Sério? Chama alguém experiente!'
+                    }
+                ]
+            },
+            customer_hard: {
+                speaker: 'customer',
+                text: `Você parece inexperiente. Sou cliente VIP desta loja 
+                       há 5 anos e espero um atendimento impecável. Está 
+                       preparado para me atender?`,
+                choices: [
+                    {
+                        text: 'Estou aprendendo, mas farei meu melhor!',
+                        confidence: 22,
+                        success: 75,
+                        response: 'Hmm... vejo determinação. Isso é bom.'
+                    },
+                    {
+                        text: 'Eu... tentarei não decepcionar...',
+                        confidence: 8,
+                        success: 45,
+                        response: 'Essa insegurança não inspira confiança.'
+                    },
+                    {
+                        text: 'Acho melhor chamar a gerente...',
+                        confidence: -15,
+                        success: 15,
+                        response: 'Como eu imaginei. PRÓXIMO!'
+                    }
+                ]
+            }
+        };
+
+        // ==================== CANVAS SETUP ====================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // ==================== KEYBOARD ====================
+        const keys = {};
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (e.key === ' ' && !game.inDialogue && !game.inCutscene && game.loaded) {
+                e.preventDefault();
+                checkInteraction();
+            }
+            if (e.key === 'r' || e.key === 'R') resetGame();
+        });
+        document.addEventListener('keyup', (e) => keys[e.key] = false);
+
+        // ==================== GAME FUNCTIONS ====================
+
+        function initGame() {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+                document.getElementById('gameContainer').style.display = 'block';
+                game.loaded = true;
+                showCutscene();
+            }, 2000);
+        }
+
+        function showCutscene() {
+            const cutscene = document.createElement('div');
+            cutscene.className = 'cutscene-overlay';
+            cutscene.innerHTML = `
+                <div class="cutscene-text">
+                    🌅 Segunda-feira, 8:00 da manhã<br><br>
+                    Lucas acorda nervoso. Hoje é seu primeiro dia de trabalho na Milium.<br><br>
+                    Depois de meses procurando emprego, finalmente conseguiu uma oportunidade.<br><br>
+                    Mas há um problema: Lucas sempre teve vergonha de falar com pessoas.<br><br>
+                    Hoje ele terá que enfrentar seus medos e atender clientes.<br><br>
+                    Esta é a história de superação de Lucas...<br><br>
+                    🏢 SUA JORNADA COMEÇA AGORA 🏢
+                </div>
+                <button class="cutscene-button" onclick="closeCutscene(this.parentElement)">
+                    INICIAR JOGO
+                </button>
+            `;
+            document.body.appendChild(cutscene);
+            game.inCutscene = true;
+        }
+
+        function closeCutscene(element) {
+            element.remove();
+            game.inCutscene = false;
+        }
+
+        function resetGame() {
+            game.confidence = 15;
+            game.customersServed = 0;
+            game.level = 1;
+            game.achievements = [];
+            game.inDialogue = false;
+            game.currentQuest = 'meet_marina';
+
+            Object.values(npcs).forEach(npc => {
+                if (npc.served !== undefined) npc.served = false;
+                if (npc.talked !== undefined) npc.talked = false;
+            });
+
+            player.x = 128;
+            player.y = 580;
+
+            updateStats();
+            updateQuest('Conhecendo a Milium', '▶ Encontre a gerente Marina perto do balcão principal');
+            updateMessage('LUCAS', '💭 LUCAS', 'Vou recomeçar e dar o meu melhor!');
+            clearChoices();
+        }
+
+        function updateStats() {
+            const confPercent = Math.max(0, Math.min(100, game.confidence));
+            document.getElementById('confidenceValue').textContent = `${game.confidence}/100`;
+            document.getElementById('confidenceBar').style.width = `${confPercent}%`;
+
+            const custPercent = (game.customersServed / game.totalCustomers) * 100;
+            document.getElementById('customersValue').textContent = `${game.customersServed}/${game.totalCustomers}`;
+            document.getElementById('customersBar').style.width = `${custPercent}%`;
+
+            document.getElementById('levelValue').textContent = game.level;
+            document.getElementById('achievValue').textContent = `${game.achievements.length}/12`;
+
+            // Level up
+            if (game.confidence >= 40 && game.level === 1) levelUp(2);
+            else if (game.confidence >= 70 && game.level === 2) levelUp(3);
+            else if (game.customersServed >= 15) gameComplete();
+        }
+
+        function levelUp(level) {
+            game.level = level;
+            showAchievement(`🎉 NÍVEL ${level}!`, 'Sua confiança está crescendo!');
+        }
+
+        function gameComplete() {
+            updateMessage('MARINA', '👩‍💼 MARINA', 
+                `Parabéns, Lucas! Você completou seu primeiro dia com sucesso! 
+                 Estou muito impressionada com seu desempenho. Bem-vindo oficialmente 
+                 à equipe Milium! 🎉`);
+            showAchievement('🏆 JOGO COMPLETO!', 'Lucas superou seus medos!');
+        }
+
+        function updateQuest(title, desc) {
+            document.getElementById('questTitle').textContent = title;
+            document.getElementById('questDesc').innerHTML = `▶ ${desc}`;
+        }
+
+        function updateMessage(name, displayName, text) {
+            const speakerEl = document.querySelector('.speaker-name');
+            const textEl = document.getElementById('messageText');
+            speakerEl.textContent = displayName;
+            textEl.textContent = text;
+        }
+
+        function clearChoices() {
+            document.getElementById('choiceContainer').innerHTML = '';
+        }
+
+        function showChoices(choices) {
+            const container = document.getElementById('choiceContainer');
+            container.innerHTML = '';
+
+            choices.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-button';
+                const confText = choice.confidence > 0 ? `+${choice.confidence}` : choice.confidence;
+                btn.innerHTML = `
+                    ${choice.text}
+                    <span class="choice-stats">CONFIANÇA: ${confText}</span>
+                `;
+                btn.onclick = () => handleChoice(choice);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkInteraction() {
+            let found = false;
+
+            Object.entries(npcs).forEach(([key, npc]) => {
+                const dist = Math.hypot(player.x - npc.x, player.y - npc.y);
+                if (dist < 70) {
+                    found = true;
+                    startDialogue(key, npc);
+                }
+            });
+
+            if (!found) {
+                updateMessage('SISTEMA', '💡 DICA', 'Não há ninguém próximo. Use as setas para se mover!');
+            }
+        }
+
+        function startDialogue(key, npc) {
+            game.inDialogue = true;
+            game.currentNPC = { key, ...npc };
+
+            // NPCs de história
+            if (npc.dialogue && dialogues[npc.dialogue] && !npc.talked) {
+                const dialogue = dialogues[npc.dialogue];
+                updateMessage(npc.name, `${npc.portrait} ${npc.name}`, dialogue.text);
+                if (dialogue.choices) showChoices(dialogue.choices);
+            }
+            // Clientes
+            else if (npc.difficulty && !npc.served) {
+                let dialogueKey = 'customer_' + npc.difficulty;
+                const dialogue = dialogues[dialogueKey];
+                updateMessage(npc.name, `${npc.portrait} ${npc.name}`, dialogue.text);
+                showChoices(dialogue.choices);
+            }
+            // Já interagiu
+            else if (npc.served || npc.talked) {
+                updateMessage(npc.name, `${npc.portrait} ${npc.name}`, 
+                    'Obrigado pela ajuda! Continue assim!');
+                setTimeout(() => { game.inDialogue = false; }, 2000);
+            }
+        }
+
+        function handleChoice(choice) {
+            if (choice.next) {
+                // Diálogo de história
+                const nextDialogue = dialogues[choice.next];
+                game.confidence += choice.confidence;
+                updateMessage(
+                    game.currentNPC.name,
+                    `${game.currentNPC.portrait} ${game.currentNPC.name}`,
+                    nextDialogue.text
+                );
+                clearChoices();
+                if (nextDialogue.onComplete) {
+                    setTimeout(() => {
+                        nextDialogue.onComplete();
+                        game.inDialogue = false;
+                    }, 3000);
+                } else {
+                    setTimeout(() => { game.inDialogue = false; }, 3000);
+                }
+            } else {
+                // Atendimento de cliente
+                const successRoll = Math.random() * 100;
+                const success = successRoll < choice.success;
+
+                game.confidence += choice.confidence;
+                if (game.confidence > 100) game.confidence = 100;
+                if (game.confidence < 0) game.confidence = 0;
+
+                if (success) {
+                    game.customersServed++;
+                    npcs[game.currentNPC.key].served = true;
+
+                    updateMessage(
+                        'RESULTADO',
+                        '✅ SUCESSO!',
+                        `${game.currentNPC.name}: "${choice.response}"
+
+` +
+                        `Cliente satisfeito! +${choice.confidence} confiança`
+                    );
+
+                    checkAchievements();
+                } else {
+                    updateMessage(
+                        'RESULTADO',
+                        '❌ FALHOU',
+                        `O cliente não ficou satisfeito... ${choice.confidence} confiança`
+                    );
+                }
+
+                clearChoices();
+                updateStats();
+                setTimeout(() => { game.inDialogue = false; }, 3000);
+            }
+        }
+
+        function checkAchievements() {
+            if (game.customersServed === 1) {
+                addAchievement('first_customer', '🎊 PRIMEIRO CLIENTE', 'Atendeu seu primeiro cliente!');
+            } else if (game.customersServed === 5) {
+                addAchievement('five_customers', '⭐ 5 CLIENTES', 'Está pegando o jeito!');
+            } else if (game.customersServed === 10) {
+                addAchievement('ten_customers', '🌟 10 CLIENTES', 'Você está arrasando!');
+            }
+        }
+
+        function addAchievement(id, title, desc) {
+            if (!game.achievements.includes(id)) {
+                game.achievements.push(id);
+                showAchievement(title, desc);
+                updateStats();
+            }
+        }
+
+        function showAchievement(title, desc) {
+            const achv = document.createElement('div');
+            achv.className = 'achievement-popup';
+            achv.innerHTML = `
+                <div style="font-size: 14px; margin-bottom: 8px;">${title}</div>
+                <div style="font-size: 7px; font-weight: normal;">${desc}</div>
+            `;
+            document.body.appendChild(achv);
+            setTimeout(() => achv.remove(), 3500);
+        }
+
+        // ==================== UPDATE PLAYER ====================
+        function updatePlayer() {
+            if (game.inDialogue || game.inCutscene) {
+                player.moving = false;
+                return;
+            }
+
+            let newX = player.x;
+            let newY = player.y;
+            player.moving = false;
+
+            if (keys['ArrowUp']) {
+                newY -= player.speed;
+                player.direction = 'up';
+                player.moving = true;
+            }
+            if (keys['ArrowDown']) {
+                newY += player.speed;
+                player.direction = 'down';
+                player.moving = true;
+            }
+            if (keys['ArrowLeft']) {
+                newX -= player.speed;
+                player.direction = 'left';
+                player.moving = true;
+            }
+            if (keys['ArrowRight']) {
+                newX += player.speed;
+                player.direction = 'right';
+                player.moving = true;
+            }
+
+            // Collision with walls
+            let canMove = true;
+            environment.walls.forEach(wall => {
+                if (newX < wall.x + wall.w && newX + player.width > wall.x &&
+                    newY < wall.y + wall.h && newY + player.height > wall.y) {
+                    canMove = false;
+                }
+            });
+
+            if (canMove) {
+                player.x = newX;
+                player.y = newY;
+            }
+
+            // Boundaries
+            player.x = Math.max(70, Math.min(player.x, canvas.width - 70));
+            player.y = Math.max(70, Math.min(player.y, canvas.height - 70));
+
+            // Animation
+            if (player.moving) {
+                player.animCounter++;
+                if (player.animCounter > CONFIG.animSpeed) {
+                    player.animFrame = (player.animFrame + 1) % 4;
+                    player.animCounter = 0;
+                }
+            } else {
+                player.animFrame = 0;
+            }
+        }
+
+        // ==================== DRAWING FUNCTIONS ====================
+
+        function drawBackground() {
+            // Floor pattern
+            for (let y = 0; y < canvas.height; y += CONFIG.tileSize) {
+                for (let x = 0; x < canvas.width; x += CONFIG.tileSize) {
+                    const isDark = ((x / CONFIG.tileSize) + (y / CONFIG.tileSize)) % 2 === 0;
+                    ctx.fillStyle = isDark ? '#001a33' : '#002244';
+                    ctx.fillRect(x, y, CONFIG.tileSize, CONFIG.tileSize);
+
+                    // Tile border
+                    ctx.strokeStyle = '#001122';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(x, y, CONFIG.tileSize, CONFIG.tileSize);
+                }
+            }
+        }
+
+        function drawWalls() {
+            environment.walls.forEach(wall => {
+                // Wall body
+                ctx.fillStyle = COLORS.primaryDark;
+                ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+
+                // Wall highlight
+                ctx.fillStyle = COLORS.primary;
+                ctx.fillRect(wall.x + 4, wall.y + 4, wall.w - 8, Math.min(wall.h - 8, 16));
+
+                // Wall border
+                ctx.strokeStyle = COLORS.primaryLight;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+            });
+        }
+
+        function drawFurniture() {
+            environment.furniture.forEach(item => {
+                ctx.save();
+
+                switch(item.type) {
+                    case 'counter':
+                        // Counter base
+                        ctx.fillStyle = '#654321';
+                        ctx.fillRect(item.x, item.y, item.w, item.h);
+                        // Counter top
+                        ctx.fillStyle = '#8b6f47';
+                        ctx.fillRect(item.x, item.y, item.w, 16);
+                        // Details
+                        ctx.strokeStyle = '#4a3319';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(item.x, item.y, item.w, item.h);
+                        // Milium logo on counter
+                        ctx.fillStyle = COLORS.primary;
+                        ctx.font = 'bold 20px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('M', item.x + item.w/2, item.y + item.h/2 + 8);
+                        break;
+
+                    case 'shelf_v':
+                        // Shelf frame
+                        ctx.fillStyle = '#654321';
+                        ctx.fillRect(item.x, item.y, item.w, item.h);
+                        // Shelves
+                        for (let i = 0; i < 4; i++) {
+                            const shelfY = item.y + 16 + i * 28;
+                            ctx.fillStyle = '#8b6f47';
+                            ctx.fillRect(item.x + 4, shelfY, item.w - 8, 20);
+                            // Products
+                            const colors = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12'];
+                            for (let j = 0; j < 4; j++) {
+                                ctx.fillStyle = colors[j % colors.length];
+                                ctx.fillRect(item.x + 12 + j * 20, shelfY + 2, 14, 16);
+                            }
+                        }
+                        break;
+
+                    case 'display':
+                        // Display table
+                        ctx.fillStyle = '#95a5a6';
+                        ctx.fillRect(item.x, item.y, item.w, item.h);
+                        ctx.fillStyle = '#bdc3c7';
+                        ctx.fillRect(item.x + 4, item.y + 4, item.w - 8, 12);
+                        // Products on display
+                        ctx.fillStyle = COLORS.accent;
+                        ctx.beginPath();
+                        ctx.arc(item.x + item.w/2, item.y + item.h/2, 16, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+
+                    case 'table':
+                        ctx.fillStyle = '#8b7355';
+                        ctx.fillRect(item.x, item.y, item.w, item.h);
+                        ctx.fillStyle = '#a0826d';
+                        ctx.fillRect(item.x + 6, item.y + 6, item.w - 12, item.h - 12);
+                        break;
+
+                    case 'plant':
+                        // Pot
+                        ctx.fillStyle = '#8b4513';
+                        ctx.fillRect(item.x - 12, item.y - 6, 24, 20);
+                        // Plant
+                        ctx.fillStyle = '#27ae60';
+                        ctx.beginPath();
+                        ctx.arc(item.x - 8, item.y - 20, 10, 0, Math.PI * 2);
+                        ctx.arc(item.x, item.y - 25, 10, 0, Math.PI * 2);
+                        ctx.arc(item.x + 8, item.y - 20, 10, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+
+                    case 'door':
+                        ctx.fillStyle = '#654321';
+                        ctx.fillRect(item.x, item.y, item.w, item.h);
+                        ctx.fillStyle = '#8b6f47';
+                        ctx.fillRect(item.x + 8, item.y + 4, item.w - 16, item.h - 8);
+                        // Door knob
+                        ctx.fillStyle = COLORS.accent;
+                        ctx.beginPath();
+                        ctx.arc(item.x + 15, item.y + item.h/2, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function drawPlayer() {
+            const bobOffset = player.moving && (player.animFrame === 1 || player.animFrame === 3) ? 2 : 0;
+            const legStep = player.moving ? (player.animFrame < 2 ? 4 : -4) : 0;
+
+            ctx.save();
+
+            // Shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+            ctx.beginPath();
+            ctx.ellipse(player.x + 16, player.y + 42, 14, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Legs
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(player.x + 6, player.y + 28 + bobOffset, 7, 16 + legStep);
+            ctx.fillRect(player.x + 19, player.y + 28 + bobOffset, 7, 16 - legStep);
+
+            // Body - Milium uniform
+            ctx.fillStyle = COLORS.primary;
+            ctx.fillRect(player.x + 4, player.y + 16 + bobOffset, 24, 16);
+
+            // Uniform details
+            ctx.fillStyle = COLORS.primaryDark;
+            ctx.fillRect(player.x + 4, player.y + 16 + bobOffset, 24, 4);
+            ctx.fillStyle = COLORS.white;
+            ctx.fillRect(player.x + 14, player.y + 18 + bobOffset, 4, 12);
+
+            // Arms
+            ctx.fillStyle = COLORS.primary;
+            const armSwing = player.moving ? Math.sin(player.animFrame * 1.5) * 4 : 0;
+            ctx.fillRect(player.x, player.y + 18 + bobOffset + armSwing, 6, 14);
+            ctx.fillRect(player.x + 26, player.y + 18 + bobOffset - armSwing, 6, 14);
+
+            // Neck
+            ctx.fillStyle = '#ffd1a3';
+            ctx.fillRect(player.x + 11, player.y + 12 + bobOffset, 10, 6);
+
+            // Head
+            ctx.fillStyle = '#ffd1a3';
+            ctx.beginPath();
+            ctx.arc(player.x + 16, player.y + 8 + bobOffset, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Curly hair (detailed)
+            ctx.fillStyle = '#4a3a2a';
+            const curls = [
+                {x: -9, y: -18}, {x: -5, y: -20}, {x: 0, y: -21},
+                {x: 5, y: -20}, {x: 9, y: -18}, {x: -10, y: -14},
+                {x: 10, y: -14}, {x: -7, y: -10}, {x: 7, y: -10}
+            ];
+            curls.forEach(curl => {
+                ctx.beginPath();
+                ctx.arc(player.x + 16 + curl.x, player.y + 8 + curl.y + bobOffset, 6, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Face
+            const faceY = player.y + 8 + bobOffset;
+
+            // Eyes
+            ctx.fillStyle = '#000';
+            ctx.fillRect(player.x + 10, faceY - 2, 3, 4);
+            ctx.fillRect(player.x + 19, faceY - 2, 3, 4);
+
+            // Blush (shy)
+            ctx.fillStyle = 'rgba(255, 150, 150, 0.7)';
+            ctx.beginPath();
+            ctx.arc(player.x + 6, faceY + 3, 5, 0, Math.PI * 2);
+            ctx.arc(player.x + 26, faceY + 3, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mouth
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(player.x + 16, faceY + 5, 4, 0, Math.PI);
+            ctx.stroke();
+
+            // Name badge
+            ctx.fillStyle = COLORS.white;
+            ctx.fillRect(player.x + 8, player.y + 22 + bobOffset, 16, 7);
+            ctx.fillStyle = '#000';
+            ctx.font = 'bold 6px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('LUCAS', player.x + 16, player.y + 27 + bobOffset);
+
+            ctx.restore();
+        }
+
+        function drawNPCs() {
+            Object.entries(npcs).forEach(([key, npc]) => {
+                if (npc.served) return;
+
+                ctx.save();
+
+                // Shadow
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+                ctx.beginPath();
+                ctx.ellipse(npc.x + 16, npc.y + 42, 14, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Body
+                ctx.fillStyle = npc.color;
+                ctx.fillRect(npc.x + 4, npc.y + 16, 24, 16);
+
+                // Head
+                ctx.fillStyle = '#ffd1a3';
+                ctx.beginPath();
+                ctx.arc(npc.x + 16, npc.y + 8, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Hair (different styles)
+                ctx.fillStyle = npc.name === 'DONA MARIA' ? '#a0a0a0' : '#2c2416';
+                ctx.beginPath();
+                ctx.arc(npc.x + 16, npc.y - 2, 14, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Eyes
+                ctx.fillStyle = '#000';
+                ctx.fillRect(npc.x + 10, npc.y + 6, 3, 3);
+                ctx.fillRect(npc.x + 19, npc.y + 6, 3, 3);
+
+                // Interaction indicator
+                const dist = Math.hypot(player.x - npc.x, player.y - npc.y);
+                if (dist < 70 && !game.inDialogue) {
+                    const bounce = Math.sin(Date.now() / 200) * 5;
+                    ctx.font = 'bold 28px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('💬', npc.x + 16, npc.y - 35 + bounce);
+
+                    // Press Space hint
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                    ctx.fillRect(npc.x - 28, npc.y - 60, 88, 20);
+                    ctx.fillStyle = COLORS.accent;
+                    ctx.font = 'bold 10px Arial';
+                    ctx.fillText('[ESPAÇO]', npc.x + 16, npc.y - 46);
+                } else if (!npc.talked && !npc.served) {
+                    // Quest marker
+                    ctx.font = 'bold 24px Arial';
+                    ctx.fillStyle = COLORS.accent;
+                    ctx.textAlign = 'center';
+                    ctx.fillText('❗', npc.x + 16, npc.y - 30);
+                }
+
+                ctx.restore();
+            });
+        }
+
+        // ==================== GAME LOOP ====================
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawBackground();
+            drawWalls();
+            drawFurniture();
+            updatePlayer();
+            drawNPCs();
+            drawPlayer();
+
+            game.time++;
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ==================== START GAME ====================
+        initGame();
+        gameLoop();
+    </script>
+</body>
+</html>
